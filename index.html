@@ -1,0 +1,655 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>FERIT Tools | 3D Modular Kit Builder</title>
+    <link
+      rel="icon"
+      type="image/svg+xml"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 44'%3E%3Crect width='64' height='44' rx='8' fill='%23090a09'/%3E%3Cpath d='M7 29C14 19 25 11 39 10C46 9.5 53 12 58 17C54 18.5 50 18.5 46 18C41 21 34 24 27 25C20 26 13 28 7 29Z' fill='%23F4F5F2'/%3E%3Cpath d='M6 36C21 31 39 30 58 34' stroke='%23E4E72B' stroke-width='4' stroke-linecap='round' fill='none'/%3E%3C/svg%3E"
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&family=Poppins:ital,wght@0,600;0,700;1,700;1,800&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="/src/styles.css" />
+  </head>
+  <body>
+    <header class="site-header" id="siteHeader">
+      <div class="header-inner">
+        <a href="#builder" class="brand-lockup" aria-label="FERIT Tools Home">
+          <svg
+            class="brand-mark"
+            width="38"
+            height="28"
+            viewBox="0 0 64 44"
+            fill="none"
+            xmlns="http://www.w3.org/2000/svg"
+            aria-hidden="true"
+          >
+            <path
+              d="M7 29C14 19 25 11 39 10C46 9.5 53 12 58 17C54 18.5 50 18.5 46 18C41 21 34 24 27 25C20 26 13 28 7 29Z"
+              fill="#F4F5F2"
+            />
+            <path
+              d="M42 12.5C45 11 49 11.2 52 13.5"
+              stroke="#090A09"
+              stroke-width="2"
+              stroke-linecap="round"
+            />
+            <path
+              d="M6 36C21 31 39 30 58 34"
+              stroke="#E4E72B"
+              stroke-width="3.2"
+              stroke-linecap="round"
+            />
+          </svg>
+          <span class="brand-wordmark">FERIT</span>
+          <span class="brand-divider" aria-hidden="true"></span>
+          <span class="brand-sub">Modular Kit Builder</span>
+        </a>
+
+        <nav class="line-nav" role="tablist" aria-label="Product lines">
+          <button type="button" class="line-tab is-active" role="tab" aria-selected="true" data-line="recon">
+            RECON
+          </button>
+          <button type="button" class="line-tab" role="tab" aria-selected="false" data-line="pyro">
+            PYRO
+          </button>
+          <button type="button" class="line-tab" role="tab" aria-selected="false" data-line="signal">
+            SIGNAL
+          </button>
+          <button type="button" class="line-tab" role="tab" aria-selected="false" data-line="cad">
+            CAD Import
+          </button>
+        </nav>
+
+        <div class="header-actions">
+          <a href="#bom-section" class="header-link">Bill of Materials</a>
+        </div>
+      </div>
+    </header>
+
+    <main id="builder">
+      <!-- Print-only header with live 3D snapshot -->
+      <section class="print-sheet-header" aria-hidden="true">
+        <div class="print-brand-row">
+          <div>
+            <h2>FERIT TOOLS / WARD FABRICATION, INC.</h2>
+            <p id="printSubtitle">Configured Modular Kit Specification &amp; Quote Estimate</p>
+          </div>
+          <div class="print-meta">
+            <div id="printQuoteDate"></div>
+            <div id="printKitCode"></div>
+          </div>
+        </div>
+        <img id="printSnapshot" alt="Configured 3D kit view" />
+      </section>
+
+      <!-- Live 3D Workbench (opens immediately above the fold) -->
+      <section class="workbench" aria-label="Interactive 3D Kit Builder">
+        <div class="stage-column">
+          <div class="stage-shell" id="dropZone">
+            <div id="viewport3d" class="viewport-canvas" aria-label="Interactive 3D hardware viewer"></div>
+
+            <!-- Subtle drag-over overlay for CAD files -->
+            <div class="drop-overlay" id="dropOverlay" aria-hidden="true">
+              <div class="drop-overlay-inner">
+                <strong>Drop your 3D CAD model here</strong>
+                <span>Supports .glb, .gltf, .stl, and .obj files locally in your browser</span>
+              </div>
+            </div>
+
+            <!-- Top-left minimal viewport title & camera presets -->
+            <div class="stage-topbar">
+              <div class="stage-title-group">
+                <h1 class="stage-title" id="stageTitle">FERIT RECON XR (Extended Reach)</h1>
+                <p class="stage-tagline" id="stageTagline">Extend your vision. Limit your exposure.</p>
+              </div>
+
+              <div class="stage-controls-right">
+                <div class="camera-bar is-hidden" id="caseModeBar" role="group" aria-label="Case view mode">
+                  <button type="button" class="cam-seg is-active" data-case-view="assembled">Assembled</button>
+                  <button type="button" class="cam-seg" data-case-view="packed">Inside 1510 case</button>
+                  <button type="button" class="cam-seg is-active" id="toggleCaseVisBtn" aria-pressed="true" title="Toggle Pelican 1510 outer case visibility">Case: Shown</button>
+                </div>
+
+                <div class="camera-bar is-hidden" id="caseLayerBar" role="group" aria-label="3D foam tray layer"></div>
+
+                <div class="camera-bar" role="group" aria-label="Camera angles">
+                  <button type="button" class="cam-seg is-active" data-cam="iso">Isometric</button>
+                  <button type="button" class="cam-seg" data-cam="profile">Side profile</button>
+                  <button type="button" class="cam-seg" data-cam="head">Head detail</button>
+                  <button type="button" class="cam-seg" data-cam="coupler">Coupler pin</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Collision / Overflow Notice Banner in 3D Stage (when items exceed single Pelican 1510) -->
+            <div class="stage-overflow-banner is-hidden" id="caseOverflowBanner" role="status" aria-live="polite">
+              <strong id="caseOverflowTitle">Another Pelican 1510 case needed</strong>
+              <span id="caseOverflowDetail"></span>
+              <button type="button" class="btn-banner-action is-hidden" id="bannerAddSecondCaseBtn">+ Enable 2nd Pelican 1510 (+$269.95)</button>
+            </div>
+
+            <!-- Bottom-left live engineering specs & exploded view bar -->
+            <div class="stage-bottombar">
+              <div class="spec-strip" id="specStrip">
+                <div class="spec-item">
+                  <span class="spec-label">Assembled length</span>
+                  <span class="spec-value" id="specLength">78.5 in (199 cm)</span>
+                </div>
+                <div class="spec-item">
+                  <span class="spec-label">Stowed tube length</span>
+                  <span class="spec-value" id="specStowed">18.5 in</span>
+                </div>
+                <div class="spec-item">
+                  <span class="spec-label">Est. weight</span>
+                  <span class="spec-value" id="specWeight">4.7 lb (2.1 kg)</span>
+                </div>
+                <div class="spec-item">
+                  <span class="spec-label">Components</span>
+                  <span class="spec-value" id="specParts">10 parts</span>
+                </div>
+              </div>
+
+              <div class="explode-control" id="explodeControl">
+                <label class="explode-label" for="explodeSlider">
+                  <span>Exploded view</span>
+                  <span class="explode-pct" id="explodePct">0%</span>
+                </label>
+                <input
+                  type="range"
+                  id="explodeSlider"
+                  min="0"
+                  max="100"
+                  value="0"
+                  step="1"
+                  aria-label="Exploded view separation"
+                />
+              </div>
+            </div>
+          </div>
+
+          <p class="stage-hint">
+            Drag to orbit, scroll to zoom, double-click for top-down view. Drop a .glb or .stl file anywhere onto the canvas to test your own CAD parts.
+          </p>
+        </div>
+
+        <!-- Right-hand tactile configurator panel -->
+        <aside class="config-panel" aria-label="Kit configuration controls">
+          <!-- Standard modular kit controls (RECON / PYRO / SIGNAL) -->
+          <div id="kitControlsWrap">
+            <!-- RECON Ready-to-go presets -->
+            <div class="control-block" id="reconPresetsBlock">
+              <div class="block-head">
+                <h2 class="block-title">Ready-to-go kit configuration</h2>
+                <span class="block-meta" id="presetNote">Published launch kits</span>
+              </div>
+              <div class="segmented-grid segmented-3" role="radiogroup" aria-label="RECON kit presets">
+                <label class="seg-option">
+                  <input type="radio" name="reconPreset" value="sr" />
+                  <span class="seg-title">SR</span>
+                  <span class="seg-sub">36" / $499.99</span>
+                </label>
+                <label class="seg-option">
+                  <input type="radio" name="reconPreset" value="xr" checked />
+                  <span class="seg-title">XR</span>
+                  <span class="seg-sub">72" / $799.99</span>
+                </label>
+                <label class="seg-option">
+                  <input type="radio" name="reconPreset" value="xr2" />
+                  <span class="seg-title">XR2</span>
+                  <span class="seg-sub">108" / $1,299.99</span>
+                </label>
+              </div>
+            </div>
+
+            <!-- PYRO working head selector -->
+            <div class="control-block is-hidden" id="pyroHeadBlock">
+              <div class="block-head">
+                <h2 class="block-title">Mounted working head</h2>
+                <span class="block-meta">Quick-lock interchangeable</span>
+              </div>
+              <div class="option-stack" role="radiogroup" aria-label="PYRO working head">
+                <label class="radio-row">
+                  <input type="radio" name="pyroHead" value="brush" checked />
+                  <span class="radio-copy">
+                    <span class="radio-name">Mortar Bore Cleaning Brush</span>
+                    <span class="radio-desc">Helical brass/nylon bristles with CNC coupler</span>
+                  </span>
+                  <span class="radio-price">$119.99</span>
+                </label>
+                <label class="radio-row">
+                  <input type="radio" name="pyroHead" value="tamper" />
+                  <span class="radio-copy">
+                    <span class="radio-name">Non-Sparking Brass Tamper</span>
+                    <span class="radio-desc">Weighted C360 machined brass striking head</span>
+                  </span>
+                  <span class="radio-price">$139.99</span>
+                </label>
+                <label class="radio-row">
+                  <input type="radio" name="pyroHead" value="mirror" />
+                  <span class="radio-copy">
+                    <span class="radio-name">Illuminated Mortar Mirror</span>
+                    <span class="radio-desc">Shared RECON stainless mirror + LED unit</span>
+                  </span>
+                  <span class="radio-price">$229.99</span>
+                </label>
+                <label class="radio-row">
+                  <input type="radio" name="pyroHead" value="align" />
+                  <span class="radio-copy">
+                    <span class="radio-name">PYRO ALIGN V2 (Real CAD)</span>
+                    <span class="radio-desc">Dual 6" mortar alignment rings on FT-HD195BK</span>
+                  </span>
+                  <span class="radio-price">$94.99</span>
+                </label>
+              </div>
+            </div>
+
+            <!-- SIGNAL top mount & tripod stance -->
+            <div class="control-block is-hidden" id="signalMountBlock">
+              <div class="block-head">
+                <h2 class="block-title">Top mast attachment</h2>
+                <span class="block-meta">Tool-free detent lock</span>
+              </div>
+              <div class="option-stack" role="radiogroup" aria-label="SIGNAL top mount">
+                <label class="radio-row">
+                  <input type="radio" name="signalMount" value="flood" checked />
+                  <span class="radio-copy">
+                    <span class="radio-name">Dual LED Work Flood Crossbar</span>
+                    <span class="radio-desc">Twin articulated aluminum work lamps</span>
+                  </span>
+                  <span class="radio-price">$249.99</span>
+                </label>
+                <label class="radio-row">
+                  <input type="radio" name="signalMount" value="beacon" />
+                  <span class="radio-copy">
+                    <span class="radio-name">360° Perimeter Beacon</span>
+                    <span class="radio-desc">High-visibility optical marker dome</span>
+                  </span>
+                  <span class="radio-price">$164.99</span>
+                </label>
+                <label class="radio-row">
+                  <input type="radio" name="signalMount" value="sensor" />
+                  <span class="radio-copy">
+                    <span class="radio-name">Universal Instrument Plate</span>
+                    <span class="radio-desc">1/4-20 and Arca field mounting deck</span>
+                  </span>
+                  <span class="radio-price">$129.99</span>
+                </label>
+              </div>
+
+              <div class="sub-block">
+                <div class="block-head">
+                  <span class="sub-title">Tripod leg stance</span>
+                </div>
+                <div class="segmented-grid segmented-3" role="radiogroup" aria-label="Tripod leg stance">
+                  <label class="seg-option">
+                    <input type="radio" name="tripodStance" value="narrow" />
+                    <span class="seg-title">Narrow</span>
+                    <span class="seg-sub">Tight corridor</span>
+                  </label>
+                  <label class="seg-option">
+                    <input type="radio" name="tripodStance" value="standard" checked />
+                    <span class="seg-title">Standard</span>
+                    <span class="seg-sub">Balanced</span>
+                  </label>
+                  <label class="seg-option">
+                    <input type="radio" name="tripodStance" value="wide" />
+                    <span class="seg-title">Wide</span>
+                    <span class="seg-sub">High wind</span>
+                  </label>
+                </div>
+              </div>
+            </div>
+
+            <!-- Modular 18" Handle / Mast Section Count -->
+            <div class="control-block" id="handleSectionsBlock">
+              <div class="block-head">
+                <label class="block-title" for="handleSlider" id="handleSliderLabel">Modular 18" handle sections</label>
+                <span class="block-value" id="handleCountVal">4 sections (72" nominal)</span>
+              </div>
+              <input
+                type="range"
+                id="handleSlider"
+                min="1"
+                max="6"
+                step="1"
+                value="4"
+              />
+              <div class="range-ticks" aria-hidden="true">
+                <span>18"</span>
+                <span>36"</span>
+                <span>54"</span>
+                <span>72"</span>
+                <span>90"</span>
+                <span>108"</span>
+              </div>
+            </div>
+
+            <!-- Feature Switches -->
+            <div class="control-block">
+              <div class="toggle-list">
+                <label class="toggle-row" id="lightToggleRow">
+                  <span class="toggle-copy">
+                    <span class="toggle-name">Integrated LED illumination</span>
+                    <span class="toggle-desc">Preview head light cone in 3D</span>
+                  </span>
+                  <input type="checkbox" id="lightToggle" class="switch-input" checked />
+                </label>
+
+                <label class="toggle-row" id="dualHeadRow">
+                  <span class="toggle-copy">
+                    <span class="toggle-name">Dual inspection split (2 heads)</span>
+                    <span class="toggle-desc">Deploy as one long pole or two tools</span>
+                  </span>
+                  <input type="checkbox" id="dualHeadToggle" class="switch-input" />
+                </label>
+
+                <label class="toggle-row is-hidden" id="spareHeadsRow">
+                  <span class="toggle-copy">
+                    <span class="toggle-name">Include all 4 PYRO working heads</span>
+                    <span class="toggle-desc">Brush, brass tamper, mirror, and PYRO ALIGN</span>
+                  </span>
+                  <input type="checkbox" id="spareHeadsToggle" class="switch-input" />
+                </label>
+
+                <label class="toggle-row">
+                  <span class="toggle-copy">
+                    <span class="toggle-name">Pelican 1510 Protector Case</span>
+                    <span class="toggle-desc">SKU 1510-000-110 w/ foam (+$269.95) · shown in 3D</span>
+                  </span>
+                  <input type="checkbox" id="hardCaseToggle" class="switch-input" />
+                </label>
+
+                <label class="toggle-row is-hidden" id="lidInsertRow">
+                  <span class="toggle-copy">
+                    <span class="toggle-name">Pelican 1510 Lid Handle Rack Insert</span>
+                    <span class="toggle-desc">Mounts up to 4× 18" handles inside lid (+$149.99) · frees base foam</span>
+                  </span>
+                  <input type="checkbox" id="lidInsertToggle" class="switch-input" />
+                </label>
+
+                <label class="toggle-row is-hidden" id="secondCaseRow">
+                  <span class="toggle-copy">
+                    <span class="toggle-name">2nd Pelican 1510 Protector Case</span>
+                    <span class="toggle-desc">Packs overflow parts in a second 1510 case (+$269.95) · shown in 3D</span>
+                  </span>
+                  <input type="checkbox" id="secondCaseToggle" class="switch-input" />
+                </label>
+              </div>
+            </div>
+
+            <!-- Extra Individual Add-On Items (staged next to main kit in 3D) -->
+            <div class="control-block" id="extrasBlock">
+              <div class="block-head">
+                <h2 class="block-title">Add extra individual items</h2>
+                <button type="button" class="text-action is-hidden" id="clearExtrasBtn">Clear</button>
+              </div>
+              <p class="extras-hint">Added items appear beside the main kit in 3D and in your BOM.</p>
+              <div class="extras-list" id="extrasList"></div>
+            </div>
+
+            <!-- Live Kit Pricing Summary & Primary Action -->
+            <div class="quote-footer">
+              <div class="price-row">
+                <div>
+                  <div class="price-main" id="panelPrice">$799.99</div>
+                  <div class="price-savings" id="panelSavings">Individual value $879.94 · Save $79.95 (9.1%)</div>
+                </div>
+              </div>
+              <a href="#bom-section" class="btn-primary">Review BOM &amp; export quote</a>
+              <p class="shipping-note" id="panelShipping">Free standard shipping included</p>
+            </div>
+          </div>
+
+          <!-- CAD IMPORT PANEL (visible when CAD Import tab is active) -->
+          <div id="cadControlsWrap" class="is-hidden">
+            <div class="control-block">
+              <div class="block-head">
+                <h2 class="block-title">Load 3D CAD part</h2>
+              </div>
+              <p class="cad-intro">
+                Upload or drop a local .glb, .gltf, .stl, or .obj model to preview it in 3D. Files stay 100% local in your browser.
+              </p>
+
+              <label class="cad-drop-box" for="cadFileInput">
+                <input
+                  type="file"
+                  id="cadFileInput"
+                  accept=".glb,.gltf,.stl,.obj"
+                  hidden
+                />
+                <span class="cad-drop-title">Choose a .glb, .stl, or .obj file</span>
+                <span class="cad-drop-sub">Or drag and drop directly onto the 3D viewport</span>
+              </label>
+
+              <button type="button" class="btn-secondary full-width" id="loadSampleCadBtn">
+                Load real FERIT handle (FT-HD195BK)
+              </button>
+              <p class="cad-error is-hidden" id="cadError" role="alert"></p>
+            </div>
+
+            <div class="control-block" id="cadStatsBlock">
+              <div class="block-head">
+                <h2 class="block-title">Imported mesh inspection</h2>
+              </div>
+              <dl class="cad-metrics">
+                <div class="metric-row">
+                  <dt>File</dt>
+                  <dd id="cadFileName">No file loaded</dd>
+                </div>
+                <div class="metric-row">
+                  <dt>Bounding box</dt>
+                  <dd id="cadDimensions">0 x 0 x 0 mm</dd>
+                </div>
+                <div class="metric-row">
+                  <dt>Geometry</dt>
+                  <dd id="cadTriangles">0 triangles</dd>
+                </div>
+              </dl>
+            </div>
+
+            <div class="control-block">
+              <div class="block-head">
+                <h2 class="block-title">Material &amp; fit preview</h2>
+              </div>
+              <div class="segmented-grid segmented-2" role="radiogroup" aria-label="CAD preview material">
+                <label class="seg-option">
+                  <input type="radio" name="cadMat" value="aluminum" checked />
+                  <span class="seg-title">Machined 6061</span>
+                </label>
+                <label class="seg-option">
+                  <input type="radio" name="cadMat" value="black" />
+                  <span class="seg-title">Hardcoat Black</span>
+                </label>
+                <label class="seg-option">
+                  <input type="radio" name="cadMat" value="original" />
+                  <span class="seg-title">Export Material</span>
+                </label>
+                <label class="seg-option">
+                  <input type="radio" name="cadMat" value="wireframe" />
+                  <span class="seg-title">Mesh Wireframe</span>
+                </label>
+              </div>
+
+              <div class="toggle-list" style="margin-top: 16px;">
+                <label class="toggle-row">
+                  <span class="toggle-copy">
+                    <span class="toggle-name">Preview on FERIT 18" handle</span>
+                    <span class="toggle-desc">Test mating alignment on a standard coupler</span>
+                  </span>
+                  <input type="checkbox" id="cadAttachToggle" class="switch-input" />
+                </label>
+                <label class="toggle-row">
+                  <span class="toggle-copy">
+                    <span class="toggle-name">Turntable rotation</span>
+                    <span class="toggle-desc">Slow 360° product inspection spin</span>
+                  </span>
+                  <input type="checkbox" id="cadSpinToggle" class="switch-input" />
+                </label>
+              </div>
+            </div>
+          </div>
+        </aside>
+      </section>
+
+      <!-- Pelican 1510 Custom CNC Foam Insert & Auto-Pack Section (visible when Pelican 1510 is selected) -->
+      <section class="content-section section-alt is-hidden" id="case-foam-section">
+        <div class="section-inner">
+          <div class="section-header-row">
+            <div>
+              <h2 class="section-heading">Pelican 1510 custom Shadow Foam insert (70 mm Yellow)</h2>
+              <p class="section-lead" id="foamLead">
+                Sized for <strong>Shadow Foam Large Sheet — Yellow / 70 mm</strong> (<code>SFS-120/60/70Y</code>, 1200 × 600 × 70 mm · 1 sheet yields 4 trays / 2 full two-layer Pelican 1510 kits). Two 70 mm layers (140 mm / 5.51") nest inside the 5.79" base with exact part outline + 1/16" clearance per side and 2 × 1/2" finger grabs on handles and tool heads.
+              </p>
+            </div>
+            <div class="bom-actions">
+              <button type="button" class="btn-secondary" id="toggleOpenCase3dBtn">Open packed case in 3D</button>
+              <button type="button" class="btn-primary" id="downloadFoamSvgBtn">Download 1:1 CNC foam SVG</button>
+            </div>
+          </div>
+
+          <div class="foam-workspace">
+            <div class="foam-diagram-col">
+              <div class="foam-toolbar">
+                <div class="foam-toolbar-left">
+                  <div class="camera-bar is-hidden" id="foamCaseBar" role="group" aria-label="Active Pelican 1510 case"></div>
+                  <div class="foam-layer-tabs" id="foamLayerTabs" role="tablist" aria-label="Foam tray layers"></div>
+                </div>
+
+                <div class="foam-toolbar-right">
+                  <div class="camera-bar" id="foamLayoutBar" role="group" aria-label="Packing layout strategy">
+                    <button type="button" class="cam-seg is-active" data-foam-layout="quick-grab">Quick-grab handles</button>
+                    <button type="button" class="cam-seg" data-foam-layout="stacked">Stacked handles (2-deep)</button>
+                  </div>
+
+                  <div class="camera-bar" id="foamStyleBar" role="group" aria-label="Foam visual style">
+                    <button type="button" class="cam-seg is-active" data-foam-style="shadow">Shadow foam</button>
+                    <button type="button" class="cam-seg" data-foam-style="charcoal">Solid charcoal</button>
+                    <button type="button" class="cam-seg" data-foam-style="blueprint">CNC blueprint</button>
+                  </div>
+                </div>
+              </div>
+
+              <div class="foam-svg-frame" id="foamSvgFrame"></div>
+              <p class="stage-hint">
+                Black PE top skin (~10 mm) over a 60 mm multi-layer Yellow core highlights missing tools instantly in the field.
+              </p>
+            </div>
+
+            <div class="foam-details-col">
+              <div class="foam-stat-grid">
+                <div class="foam-stat">
+                  <span class="spec-label">Fit status</span>
+                  <span class="foam-stat-val" id="foamFitStatus">Fits 1 Pelican 1510</span>
+                </div>
+                <div class="foam-stat">
+                  <span class="spec-label">Foam trays used</span>
+                  <span class="foam-stat-val" id="foamLayersUsed">1 of 2 trays</span>
+                </div>
+                <div class="foam-stat">
+                  <span class="spec-label">Tray fill density</span>
+                  <span class="foam-stat-val" id="foamUtilization">68%</span>
+                </div>
+                <div class="foam-stat">
+                  <span class="spec-label">Parts packed</span>
+                  <span class="foam-stat-val" id="foamPartsPacked">10 / 10</span>
+                </div>
+              </div>
+
+              <div class="foam-handholds-box" id="foamHandHoldsBox">
+                <h3 class="foam-subhead">Tray lift hand holds</h3>
+                <p class="extras-hint">Add pull-out finger grips along tray edges per layer (auto-protected from pockets).</p>
+                <div class="foam-handholds-list" id="foamHandHoldsList"></div>
+              </div>
+
+              <div class="foam-layer-manifest">
+                <div class="foam-manifest-head">
+                  <h3 class="foam-subhead" id="foamManifestTitle">Parts &amp; layer assignment</h3>
+                  <button type="button" class="text-action is-hidden" id="resetFoamOverridesBtn">Reset to auto</button>
+                </div>
+                <p class="extras-hint">Choose which layer each part sits on, or omit it from the foam while keeping it on your order.</p>
+                <ul class="foam-part-list" id="foamPartList"></ul>
+              </div>
+
+              <div class="foam-overflow-box is-hidden" id="foamOverflowBox">
+                <strong>Exceeds single Pelican 1510 capacity</strong>
+                <p id="foamOverflowText"></p>
+                <button type="button" class="btn-banner-action is-hidden" id="foamAddSecondCaseBtn">+ Enable 2nd Pelican 1510 (+$269.95)</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Live Bill of Materials & Commercial Quote Section -->
+      <section class="content-section" id="bom-section">
+        <div class="section-inner">
+          <div class="section-header-row">
+            <div>
+              <h2 class="section-heading">Bill of Materials and kit quote</h2>
+              <p class="section-lead" id="bomLead">
+                Every modular section, retaining pin, and attachment updates live as you configure your kit.
+              </p>
+            </div>
+            <div class="bom-actions">
+              <button type="button" class="btn-secondary" id="copyBomBtn">Copy BOM text</button>
+              <button type="button" class="btn-secondary" id="exportJsonBtn">Export JSON payload</button>
+              <button type="button" class="btn-primary" id="printQuoteBtn">Print / Save PDF quote</button>
+            </div>
+          </div>
+
+          <div class="bom-table-wrap">
+            <table class="bom-table">
+              <thead>
+                <tr>
+                  <th>SKU</th>
+                  <th>Component</th>
+                  <th>Specification</th>
+                  <th class="num-col">Qty</th>
+                  <th class="num-col">Unit price</th>
+                  <th class="num-col">Line total</th>
+                </tr>
+              </thead>
+              <tbody id="bomBody"></tbody>
+              <tfoot>
+                <tr class="summary-row">
+                  <td colspan="5">Individual component value</td>
+                  <td class="num-col" id="bomSubtotal">$879.94</td>
+                </tr>
+                <tr class="summary-row savings-row">
+                  <td colspan="5" id="bomSavingsLabel">Kit bundle savings</td>
+                  <td class="num-col" id="bomSavingsVal">-$79.95</td>
+                </tr>
+                <tr class="total-row">
+                  <td colspan="5">Estimated kit total</td>
+                  <td class="num-col" id="bomGrandTotal">$799.99</td>
+                </tr>
+              </tfoot>
+            </table>
+          </div>
+          <p class="copy-toast" id="actionToast" role="status" aria-live="polite"></p>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="footer-inner">
+        <div>
+          <span class="footer-brand">FERIT TOOLS</span>
+          <span class="footer-copy">Interactive 3D Kit Builder concept prepared for Ward Fabrication, Inc.</span>
+        </div>
+        <div class="footer-right">
+          <span>Engineered in the USA · Demo uses procedural 3D hardware and client-side CAD preview</span>
+        </div>
+      </div>
+    </footer>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
